@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>恋爱一周年纪念日：星露与惊奇</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Press+Start+2P&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe4ec 0%, #e0f4ff 50%, #fef5d4 100%);
+      font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #4a3b52;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 3px solid #f4b6c2;
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(180, 130, 160, 0.18);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff5f8;
+      border: 2px solid #f8cdd8;
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #5c3d5e;
+    }
+
+    .hud-badge.seed-got {
+      background: #eefcf4;
+      border-color: #8ee0b5;
+      color: #216e4e;
+    }
+
+    .hud-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #ff9ebb 0%, #f0769b 100%);
+      box-shadow: 0 3px 0 #c95579;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c95579;
+    }
+
+    .hud-btn.secondary {
+      background: linear-gradient(180deg, #98d8f5 0%, #68b8e3 100%);
+      box-shadow: 0 3px 0 #4790ba;
+    }
+
+    /* Canvas Container */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 12px 32px rgba(130, 95, 145, 0.24);
+      background: #d4f1ff;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Overlay Messages */
+    .overlay-card {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 20, 48, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .overlay-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card-box {
+      background: linear-gradient(180deg, #fffdf9 0%, #fff0f6 100%);
+      border: 4px solid #ffb3c6;
+      border-radius: 22px;
+      padding: 22px 26px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.82); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #e05380;
+      margin: 0 0 6px;
+    }
+
+    .card-subtitle {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #7c5fa6;
+      margin: 0 0 14px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #5b4963;
+      margin: 0 0 16px;
+    }
+
+    .card-stats {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #694c70;
+    }
+
+    .play-again-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ff8fb1 0%, #e85a88 100%);
+      box-shadow: 0 4px 0 #b83c65;
+    }
+
+    .play-again-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b83c65;
+    }
+
+    /* Controls Bar (Desktop Hint + Mobile Touch Buttons) */
+    .controls-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 4px;
+    }
+
+    .key-hint {
+      font-size: 12px;
+      color: #6b5875;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid #f0d0dc;
+    }
+
+    .touch-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .touch-left, .touch-right {
+      display: flex;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      width: 56px;
+      height: 52px;
+      border-radius: 16px;
+      border: 2px solid #fff;
+      background: linear-gradient(180deg, #ffc4d6 0%, #f598b4 100%);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #cc6c8b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .touch-btn.jump-btn {
+      width: 72px;
+      background: linear-gradient(180deg, #9ce0c2 0%, #6bc79e 100%);
+      box-shadow: 0 4px 0 #489c77;
+      font-size: 15px;
+    }
+
+    .touch-btn.down-btn {
+      background: linear-gradient(180deg, #c6b6ff 0%, #9f8ae8 100%);
+      box-shadow: 0 4px 0 #7661bf;
+    }
+
+    .touch-btn:active, .touch-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 769px) {
+      .touch-controls {
+        width: auto;
+      }
+      .touch-btn {
+        width: 44px;
+        height: 38px;
+        font-size: 16px;
+        border-radius: 12px;
+      }
+      .touch-btn.jump-btn {
+        width: 58px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .key-hint {
+        display: none;
+      }
+      .hud-badge {
+        font-size: 12px;
+        padding: 3px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-badge" id="hudHearts">❤️ 爱心: 0 / 3</div>
+        <div class="hud-badge" id="hudSeed">🌱 惊奇种子: 0 / 1</div>
+        <div class="hud-badge" id="hudCandy">🍬 糖果: 0</div>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn secondary" id="btnAudio">🔊 音效: 开</button>
+        <button class="hud-btn" id="btnRestart">🔄 重新开始</button>
+      </div>
+    </div>
+
+    <!-- Main Game Canvas -->
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="480" height="270"></canvas>
+
+      <!-- Victory Anniversary Card Overlay -->
+      <div class="overlay-card" id="victoryOverlay">
+        <div class="card-box">
+          <div style="font-size: 36px; margin-bottom: 4px;">💐💍🐱</div>
+          <h2 class="card-title">一周年快乐！</h2>
+          <p class="card-subtitle">HAPPY 1ST ANNIVERSARY</p>
+          <p class="card-desc">
+            你和可爱的棕白缅因猫一起穿越了向日葵花田与星空云海，
+            收集了 3 颗爱心与惊奇种子，收下了王子亲手送上的周年纪念礼物！
+          </p>
+          <div class="card-stats" id="victoryStats">
+            <span>❤️ 爱心 3/3</span>
+            <span>🌱 种子 1/1</span>
+            <span>🍬 糖果 0</span>
+          </div>
+          <button class="play-again-btn" id="btnPlayAgain">✨ 再玩一次 (Play Again)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <div class="key-hint">
+        操作：<b>← → / A D</b> 移动 &nbsp;|&nbsp; <b>空格 / ↑ / W</b> 跳跃 &nbsp;|&nbsp; <b>↓ / S</b> 进入管道
+      </div>
+      <div class="touch-controls">
+        <div class="touch-left">
+          <button class="touch-btn" id="tLeft" aria-label="向左">◀</button>
+          <button class="touch-btn" id="tRight" aria-label="向右">▶</button>
+        </div>
+        <div class="touch-right">
+          <button class="touch-btn down-btn" id="tDown" aria-label="向下进管道">▼</button>
+          <button class="touch-btn jump-btn" id="tJump" aria-label="跳跃">跳跃</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. CANVAS & CORE CONSTANTS (16-bit Pixel Art 480x270)
+      // =========================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 480;
+      const H = 270;
+      const GROUND_Y = 224;
+      const WORLD_W = 2240;
+
+      // HUD Elements
+      const hudHearts = document.getElementById('hudHearts');
+      const hudSeed = document.getElementById('hudSeed');
+      const hudCandy = document.getElementById('hudCandy');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnRestart = document.getElementById('btnRestart');
+      const victoryOverlay = document.getElementById('victoryOverlay');
+      const victoryStats = document.getElementById('victoryStats');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+
+      // =========================================================
+      // 2. WEB AUDIO API RETRO SYNTHESIZER (No external files)
+      // =========================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'triangle', volume = 0.12, delay = 0, slideTo = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        jump() { playTone(320, 0.14, 'square', 0.07, 0, 620); },
+        bump() { playTone(160, 0.09, 'triangle', 0.14, 0, 110); },
+        candy() {
+          playTone(660, 0.09, 'triangle', 0.12, 0);
+          playTone(880, 0.12, 'triangle', 0.12, 0.07);
+        },
+        heart() {
+          playTone(523, 0.1, 'sine', 0.14, 0);
+          playTone(659, 0.1, 'sine', 0.14, 0.08);
+          playTone(784, 0.14, 'sine', 0.14, 0.16);
+          playTone(1046, 0.22, 'triangle', 0.14, 0.24);
+        },
+        stomp() { playTone(280, 0.1, 'square', 0.09, 0, 140); playTone(520, 0.08, 'triangle', 0.09, 0.05); },
+        hurt() {
+          playTone(260, 0.12, 'sawtooth', 0.08, 0, 180);
+          playTone(180, 0.18, 'sawtooth', 0.08, 0.1, 100);
+        },
+        nightMode() {
+          [392, 494, 587, 784, 988].forEach((f, i) => playTone(f, 0.22, 'sine', 0.11, i * 0.06));
+        },
+        pipe() {
+          playTone(440, 0.08, 'square', 0.07, 0, 220);
+          playTone(300, 0.12, 'square', 0.07, 0.08, 140);
+        },
+        wonderSeed() {
+          const notes = [523, 659, 784, 1046, 988, 1046, 1318];
+          notes.forEach((f, i) => playTone(f, 0.16, 'triangle', 0.13, i * 0.08));
+        },
+        castleAppear() {
+          [392, 523, 659, 784].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.12, i * 0.09));
+        },
+        flagpole() {
+          playTone(784, 0.45, 'triangle', 0.12, 0, 392);
+        },
+        victory() {
+          const melody = [523, 659, 784, 1046, 880, 1046, 1175, 1318];
+          melody.forEach((f, i) => playTone(f, 0.22, 'triangle', 0.12, i * 0.12));
+        }
+      };
+
+      btnAudio.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnAudio.textContent = soundEnabled ? '🔊 音效: 开' : '🔇 音效: 关';
+      });
+
+      // =========================================================
+      // 3. PIXEL ART SPRITE RENDERER
+      // =========================================================
+      function drawPixelGrid(grid, palette, x, y, scale = 2, flipX = false) {
+        const rows = grid.length;
+        const cols = grid[0].length;
+        const rx = Math.round(x);
+        const ry = Math.round(y);
+        for (let r = 0; r < rows; r++) {
+          const line = grid[r];
+          for (let c = 0; c < cols; c++) {
+            const ch = line[c];
+            if (ch === '.' || !palette[ch]) continue;
+            ctx.fillStyle = palette[ch];
+            const drawCol = flipX ? (cols - 1 - c) : c;
+            ctx.fillRect(rx + drawCol * scale, ry + r * scale, scale, scale);
+          }
+        }
+      }
+
+      // Player (Girl): Black long hair, sky-blue bow, white dress (12x16 grid @ scale 2 -> 24x32)
+      const GIRL_PAL = {
+        h: '#1f1b24', // black hair
+        b: '#4cc3ff', // sky-blue bow
+        B: '#2896db', // bow shade
+        s: '#ffe0c8', // skin
+        e: '#2a1d2e', // eyes
+        p: '#ff9eb5', // blush
+        w: '#ffffff', // white dress
+        d: '#dce7f5', // dress shadow
+        k: '#e8b6a0'  // shoes
+      };
+
+      const GIRL_IDLE = [
+        '....bbBbb...',
+        '...bhhhhhb..',
+        '..hhhhhhhh..',
+        '..hhsssshh..',
+        '..hhsesshh..',
+        '..hhpssshh..',
+        '..hhwwwwhh..',
+        '..hhwwwwhh..',
+        '..hwwwwwwh..',
+        '..hwwdwwwh..',
+        '..hwwwwwwh..',
+        '..hwwddwwh..',
+        '..wwwwwwww..',
+        '..dwwwwwwd..',
+        '...ss..ss...',
+        '...kk..kk...'
+      ];
+
+      const GIRL_WALK = [
+        '....bbBbb...',
+        '...bhhhhhb..',
+        '..hhhhhhhh..',
+        '..hhsssshh..',
+        '..hhsesshh..',
+        '..hhpssshh..',
+        '..hhwwwwhh..',
+        '..hwwwwwwh..',
+        '..hwwwwwwh..',
+        '..hwwdwwwh..',
+        '..hwwwwwwh..',
+        '..wwwwwwww..',
+        '.dwwwwwwww..',
+        '...ss...ss..',
+        '..kk.....kk.',
+        '............'
+      ];
+
+      const GIRL_JUMP = [
+        '....bbBbb...',
+        '...bhhhhhb..',
+        '..hhhhhhhh..',
+        '..hhsssshh..',
+        '..hhsesshh..',
+        '..hhpssshh..',
+        '.shhwwwwhhs.',
+        '..hwwwwwwh..',
+        '..hwwwwwwh..',
+        '..hwwdwwwh..',
+        '.hwwwwwwwwh.',
+        '.dwwwwwwwwd.',
+        '...ss..ss...',
+        '..kk....kk..',
+        '............',
+        '............'
+      ];
+
+      // Maine Coon Cat: Brown & white fluffy cat with big tail (12x9 @ scale 2 -> 24x18)
+      const CAT_PAL = {
+        b: '#8c5830', // brown fur
+        l: '#c48f5a', // light brown
+        w: '#ffffff', // white chest/paws/tail-tip
+        e: '#241a24', // eyes
+        n: '#ff9eb5'  // pink nose
+      };
+
+      const CAT_FRAME1 = [
+        'w.......b.b.',
+        'ww.....bblb.',
+        '.bb...bbbbb.',
+        '..bb..bbebb.',
+        '..bbbbbbwnb.',
+        '..bllllbww..',
+        '..bwwwwbww..',
+        '..bb..bb....',
+        '..ww..ww....'
+      ];
+
+      const CAT_FRAME2 = [
+        '.w......b.b.',
+        'ww.....bblb.',
+        '.bb...bbbbb.',
+        '..bb..bbebb.',
+        '..bbbbbbwnb.',
+        '..bllllbww..',
+        '..bwwwwbww..',
+        '.bb....bb...',
+        '.ww....ww...'
+      ];
+
+      // Prince: Short black hair, golden crown, formal tuxedo, holding gift box (14x16 @ scale 2 -> 28x32)
+      const PRINCE_PAL = {
+        g: '#ffd700', // gold crown
+        G: '#e0a800', // crown shade
+        h: '#1c1b24', // short black hair
+        s: '#ffe0c8', // skin
+        e: '#221c29', // eyes
+        t: '#2d3250', // tuxedo dark navy
+        T: '#1e2238', // tuxedo shade
+        w: '#ffffff', // shirt
+        r: '#ff5c8a', // ribbon/bowtie
+        p: '#ff8fb1', // gift box pink
+        y: '#fff08a'  // gift ribbon gold
+      };
+
+      const PRINCE_SPRITE = [
+        '....g.g.g.....',
+        '....gGgGg.....',
+        '...hhhhhh.....',
+        '...hhhhhh.....',
+        '...hsssss.....',
+        '...hseses.....',
+        '...hsssss.....',
+        '...ttwrrt.....',
+        '..tttwwttpyp..',
+        '..tttwwttppp..',
+        '..tttwwttyyy..',
+        '..tTTTTttppp..',
+        '...tt..tt.....',
+        '...tt..tt.....',
+        '...TT..TT.....',
+        '..TTT..TTT....'
+      ];
+
+      // Heart Sprite (9x8 @ scale 2 -> 18x16)
+      const HEART_GRID = [
+        '.rr...rr.',
+        'rwwr.rrrr',
+        'rwrrrrrrr',
+        'rrrrrrrrr',
+        '.rrrrrrr.',
+        '..rrrrr..',
+        '...rrr...',
+        '....r....'
+      ];
+
+      // =========================================================
+      // 4. GAME STATE & LEVEL DATA
+      // =========================================================
+      const keys = { left: false, right: false, up: false, down: false };
+      let jumpPressedThisFrame = false;
+
+      let state = {};
+
+      function createLevelState() {
+        return {
+          mode: 'PLAYING', // PLAYING, PIPE_TRANSITION, WONDER_BANNER, ENDING, VICTORY
+          area: 'OVERWORLD', // OVERWORLD, SECRET
+          nightMode: false,
+          nightTransition: 0, // 0..1 visual flash
+          heartsCollected: 0,
+          hasWonderSeed: false,
+          candiesCollected: 0,
+          cameraX: 0,
+          time: 0,
+          hurtFlash: 0,
+          hintText: '',
+          hintTimer: 0,
+          wonderBannerTimer: 0,
+
+          // Castle & Flagpole appear once 3 hearts + 1 seed are collected
+          goalSpawned: false,
+          goalRiseY: 120, // animates to 0 when spawned
+
+          // Ending animation state
+          endingPhase: 0, // 0: slide flag, 1: walk to castle, 2: prince walks out, 3: gift & fireworks
+          endingTimer: 0,
+          flagY: 96,
+          princeX: 2028,
+          princeVisible: false,
+          giftGiven: false,
+
+          // Player
+          player: {
+            x: 82,
+            y: GROUND_Y - 32,
+            w: 18,
+            h: 30,
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            onGround: false,
+            coyote: 0,
+            walkFrame: 0,
+            history: []
+          },
+
+          // Maine Coon Cat
+          cat: {
+            x: 54,
+            y: GROUND_Y - 18,
+            facing: 1,
+            hop: 0
+          },
+
+          // Static platforms (wooden boxes / flower trellises)
+          platforms: [
+            { x: 300, y: 176, w: 64, h: 12, color: '#f7c59f' },
+            { x: 1605, y: 172, w: 72, h: 12, color: '#f7c59f' }
+          ],
+
+          // 5 Macaron Brick Blocks (Block #3 drops Wonder Flower; others drop Candy)
+          bricks: [
+            { id: 1, x: 232, y: 158, w: 22, h: 22, hit: false, bumpY: 0, type: 'candy', color: '#ffb7c5' },
+            { id: 2, x: 510, y: 158, w: 22, h: 22, hit: false, bumpY: 0, type: 'candy', color: '#b5ead7' },
+            { id: 3, x: 740, y: 158, w: 22, h: 22, hit: false, bumpY: 0, type: 'flower', color: '#d4b5ff' },
+            { id: 4, x: 1410, y: 158, w: 22, h: 22, hit: false, bumpY: 0, type: 'candy', color: '#ffdac1' },
+            { id: 5, x: 1540, y: 158, w: 22, h: 22, hit: false, bumpY: 0, type: 'candy', color: '#b5ead7' }
+          ],
+
+          // Spawned items from bricks (candies + wonder flower)
+          items: [],
+
+          // 3 Collectible Hearts
+          hearts: [
+            { id: 1, x: 322, y: 144, collected: false, area: 'OVERWORLD' },
+            { id: 2, x: 1018, y: 74, collected: false, area: 'OVERWORLD' }, // Reachable via Night Mode cat-clouds!
+            { id: 3, x: 1632, y: 140, collected: false, area: 'OVERWORLD' }
+          ],
+
+          // Cat-shaped clouds (decorative in daytime, solid jumpable platforms in Night Mode!)
+          catClouds: [
+            { x: 785, y: 162, w: 54, h: 16 },
+            { x: 865, y: 132, w: 58, h: 16 },
+            { x: 948, y: 108, w: 60, h: 16 },
+            { x: 1035, y: 128, w: 56, h: 16 },
+            { x: 1125, y: 148, w: 54, h: 16 },
+            // Extra decorative sky cat-clouds
+            { x: 160, y: 58, w: 52, h: 16 },
+            { x: 480, y: 50, w: 56, h: 16 },
+            { x: 1460, y: 54, w: 56, h: 16 },
+            { x: 1840, y: 52, w: 54, h: 16 }
+          ],
+
+          // 3 Pastel Pipes (Only the middle mint-green pipe can be entered!)
+          pipes: [
+            { x: 960, y: GROUND_Y - 34, w: 34, h: 34, color: '#ffb5c8', rim: '#ff96b2', enterable: false },
+            { x: 1100, y: GROUND_Y - 40, w: 36, h: 40, color: '#98e2c6', rim: '#74cfa9', enterable: true },
+            { x: 1240, y: GROUND_Y - 34, w: 34, h: 34, color: '#cbb6ff', rim: '#ae94f5', enterable: false }
+          ],
+
+          // 6 Slow-moving Pastel Slimes (5 overworld + 1 in secret pipe room)
+          slimes: [
+            { x: 290, y: GROUND_Y - 16, w: 20, h: 16, minX: 220, maxX: 390, vx: 0.45, color: '#ff9ebb', alive: true, area: 'OVERWORLD' },
+            { x: 560, y: GROUND_Y - 16, w: 20, h: 16, minX: 470, maxX: 650, vx: -0.45, color: '#9ae5c8', alive: true, area: 'OVERWORLD' },
+            { x: 860, y: GROUND_Y - 16, w: 20, h: 16, minX: 810, maxX: 935, vx: 0.42, color: '#cbb6ff', alive: true, area: 'OVERWORLD' },
+            { x: 1450, y: GROUND_Y - 16, w: 20, h: 16, minX: 1360, maxX: 1515, vx: 0.48, color: '#ffb8a8', alive: true, area: 'OVERWORLD' },
+            { x: 1620, y: GROUND_Y - 16, w: 20, h: 16, minX: 1545, maxX: 1715, vx: -0.48, color: '#9ae5c8', alive: true, area: 'OVERWORLD' },
+            { x: 240, y: GROUND_Y - 16, w: 20, h: 16, minX: 150, maxX: 310, vx: 0.45, color: '#ff9ebb', alive: true, area: 'SECRET' }
+          ],
+
+          // Secret Room Wonder Seed
+          wonderSeed: { x: 365, y: GROUND_Y - 46, collected: false },
+
+          // Scenery: Balloons, Sunflowers, Stars, Particles, Smoke
+          balloons: [
+            { x: 130, y: 92, color: '#ff9ebb', phase: 0.2 },
+            { x: 390, y: 74, color: '#a8e6cf', phase: 1.4 },
+            { x: 670, y: 82, color: '#d4b5ff', phase: 2.6 },
+            { x: 1350, y: 76, color: '#fff3b0', phase: 0.8 },
+            { x: 1740, y: 86, color: '#ffaaa5', phase: 2.0 },
+            { x: 2040, y: 72, color: '#a8e6cf', phase: 3.1 }
+          ],
+          sunflowers: [155, 205, 425, 465, 680, 715, 1320, 1365, 1745, 1785, 2110],
+          stars: Array.from({ length: 55 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * 175,
+            phase: Math.random() * Math.PI * 2,
+            size: Math.random() > 0.7 ? 2 : 1
+          })),
+          particles: [],
+          smokePuffs: []
+        };
+      }
+
+      function updateHUD() {
+        hudHearts.textContent = `❤️ 爱心: ${state.heartsCollected} / 3`;
+        hudSeed.textContent = `🌱 惊奇种子: ${state.hasWonderSeed ? 1 : 0} / 1`;
+        hudSeed.classList.toggle('seed-got', state.hasWonderSeed);
+        hudCandy.textContent = `🍬 糖果: ${state.candiesCollected}`;
+      }
+
+      function resetGame() {
+        state = createLevelState();
+        victoryOverlay.classList.remove('visible');
+        updateHUD();
+      }
+
+      btnRestart.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      btnPlayAgain.addEventListener('click', () => { ensureAudio(); resetGame(); });
+
+      // =========================================================
+      // 5. INPUT HANDLING (Keyboard + Responsive Touch)
+      // =========================================================
+      window.addEventListener('keydown', (e) => {
+        ensureAudio();
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+          if (!keys.up) jumpPressedThisFrame = true;
+          keys.up = true;
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.up = false;
+      });
+
+      function bindTouch(id, keyName, isJump = false) {
+        const el = document.getElementById(id);
+        const start = (e) => {
+          e.preventDefault();
+          ensureAudio();
+          el.classList.add('active');
+          if (isJump && !keys[keyName]) jumpPressedThisFrame = true;
+          keys[keyName] = true;
+        };
+        const end = (e) => {
+          e.preventDefault();
+          el.classList.remove('active');
+          keys[keyName] = false;
+        };
+        el.addEventListener('touchstart', start, { passive: false });
+        el.addEventListener('touchend', end, { passive: false });
+        el.addEventListener('touchcancel', end, { passive: false });
+        el.addEventListener('mousedown', start);
+        el.addEventListener('mouseup', end);
+        el.addEventListener('mouseleave', end);
+      }
+
+      bindTouch('tLeft', 'left');
+      bindTouch('tRight', 'right');
+      bindTouch('tDown', 'down');
+      bindTouch('tJump', 'up', true);
+
+      // =========================================================
+      // 6. PARTICLE & HELPER UTILITIES
+      // =========================================================
+      function spawnBurst(x, y, colors, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 0.8 + Math.random() * 2.2;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            life: 28 + Math.random() * 20,
+            maxLife: 48,
+            color: colors[i % colors.length],
+            size: Math.random() > 0.5 ? 3 : 2
+          });
+        }
+      }
+
+      function showHint(text, duration = 150) {
+        state.hintText = text;
+        state.hintTimer = duration;
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function checkGoalCondition() {
+        if (!state.goalSpawned && state.heartsCollected >= 3 && state.hasWonderSeed) {
+          state.goalSpawned = true;
+          state.goalRiseY = 120;
+          SFX.castleAppear();
+          showHint('✨ 集齐3颗爱心与惊奇种子！终点旗杆与城堡出现了！', 220);
+        }
+      }
+
+      // =========================================================
+      // 7. UPDATE LOGIC (60 FPS)
+      // =========================================================
+      function update() {
+        state.time++;
+        if (state.hurtFlash > 0) state.hurtFlash--;
+        if (state.hintTimer > 0) state.hintTimer--;
+        if (state.nightTransition > 0) state.nightTransition = Math.max(0, state.nightTransition - 0.04);
+
+        // Chimney heart smoke
+        if (state.area === 'OVERWORLD' && state.time % 38 === 0) {
+          state.smokePuffs.push({ x: 86, y: 136, vy: -0.35, life: 90, maxLife: 90 });
+        }
+        for (let i = state.smokePuffs.length - 1; i >= 0; i--) {
+          const s = state.smokePuffs[i];
+          s.y += s.vy;
+          s.x += Math.sin(state.time * 0.05 + i) * 0.15;
+          s.life--;
+          if (s.life <= 0) state.smokePuffs.splice(i, 1);
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.life--;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Goal rising animation
+        if (state.goalSpawned && state.goalRiseY > 0) {
+          state.goalRiseY = Math.max(0, state.goalRiseY - 2.2);
+        }
+
+        // Wonder Seed Banner Pause -> Return to Daytime Overworld
+        if (state.mode === 'WONDER_BANNER') {
+          state.wonderBannerTimer--;
+          if (state.wonderBannerTimer % 12 === 0) {
+            spawnBurst(120 + Math.random() * 240, 60 + Math.random() * 110, ['#ff9ebb', '#fff3b0', '#98e2c6', '#d4b5ff'], 10);
+          }
+          if (state.wonderBannerTimer <= 0) {
+            state.mode = 'PLAYING';
+            state.area = 'OVERWORLD';
+            state.nightMode = false; // Return to daytime!
+            state.nightTransition = 1;
+            // Place player safely right outside the mint pipe
+            state.player.x = 1109;
+            state.player.y = GROUND_Y - 40 - state.player.h - 2;
+            state.player.vx = 0;
+            state.player.vy = -3.5;
+            state.player.history = [];
+            state.cat.x = state.player.x - 22;
+            state.cat.y = GROUND_Y - 18;
+            checkGoalCondition();
+          }
+          jumpPressedThisFrame = false;
+          return;
+        }
+
+        // Ending Sequence
+        if (state.mode === 'ENDING') {
+          updateEnding();
+          jumpPressedThisFrame = false;
+          return;
+        }
+
+        if (state.mode === 'VICTORY') {
+          if (state.time % 24 === 0) {
+            spawnBurst(state.cameraX + 60 + Math.random() * 360, 40 + Math.random() * 90, ['#ff7aa2', '#ffe066', '#8be9fd', '#d4b5ff'], 14);
+          }
+          jumpPressedThisFrame = false;
+          return;
+        }
+
+        // --- PLAYING MODE ---
+        const p = state.player;
+        const maxWorldX = state.area === 'OVERWORLD' ? WORLD_W : W;
+
+        // Horizontal movement
+        const moveSpeed = 2.25;
+        if (keys.left) {
+          p.vx = -moveSpeed;
+          p.facing = -1;
+        } else if (keys.right) {
+          p.vx = moveSpeed;
+          p.facing = 1;
+        } else {
+          p.vx *= 0.72;
+          if (Math.abs(p.vx) < 0.1) p.vx = 0;
+        }
+
+        // Coyote time & Jump
+        if (p.onGround) p.coyote = 6;
+        else if (p.coyote > 0) p.coyote--;
+
+        if (jumpPressedThisFrame && p.coyote > 0) {
+          p.vy = -6.7;
+          p.onGround = false;
+          p.coyote = 0;
+          SFX.jump();
+        }
+        jumpPressedThisFrame = false;
+
+        // Gravity
+        p.vy = Math.min(p.vy + 0.31, 7.5);
+
+        // Move X & resolve solid collisions
+        p.x += p.vx;
+        if (p.x < 8) p.x = 8;
+        if (p.x + p.w > maxWorldX - 8) p.x = maxWorldX - 8 - p.w;
+
+        const solids = getSolidBoxes();
+        for (const s of solids) {
+          if (rectsOverlap(p, s)) {
+            if (p.vx > 0) p.x = s.x - p.w;
+            else if (p.vx < 0) p.x = s.x + s.w;
+            p.vx = 0;
+          }
+        }
+
+        // Move Y & resolve solid + one-way collisions
+        const prevBottom = p.y + p.h;
+        p.y += p.vy;
+        p.onGround = false;
+
+        // Ground
+        if (p.y + p.h >= GROUND_Y) {
+          p.y = GROUND_Y - p.h;
+          p.vy = 0;
+          p.onGround = true;
+        }
+
+        // Solid boxes (bricks & pipes)
+        for (const s of solids) {
+          if (rectsOverlap(p, s)) {
+            if (p.vy > 0) {
+              p.y = s.y - p.h;
+              p.vy = 0;
+              p.onGround = true;
+            } else if (p.vy < 0) {
+              p.y = s.y + s.h;
+              p.vy = 0.5;
+              if (s.isBrick) bumpBrick(s.ref);
+            }
+          }
+        }
+
+        // One-way platforms (wooden platforms + Night Mode Cat Clouds!)
+        if (p.vy >= 0) {
+          const oneWays = getOneWayPlatforms();
+          for (const ow of oneWays) {
+            if (
+              p.x + p.w - 3 > ow.x &&
+              p.x + 3 < ow.x + ow.w &&
+              prevBottom <= ow.y + 5 &&
+              p.y + p.h >= ow.y
+            ) {
+              p.y = ow.y - p.h;
+              p.vy = 0;
+              p.onGround = true;
+            }
+          }
+        }
+
+        // Walk animation
+        if (Math.abs(p.vx) > 0.3 && p.onGround) {
+          p.walkFrame += 0.18;
+        } else {
+          p.walkFrame = 0;
+        }
+
+        // Record history for Maine Coon Cat follower
+        p.history.push({ x: p.x, y: p.y + p.h - 18, facing: p.facing });
+        if (p.history.length > 16) p.history.shift();
+        const target = p.history[0];
+        const offsetX = target.facing === 1 ? -22 : 18;
+        state.cat.x += (target.x + offsetX - state.cat.x) * 0.25;
+        state.cat.y += (target.y - state.cat.y) * 0.28;
+        state.cat.facing = target.facing;
+
+        // Update brick bump animations
+        for (const b of state.bricks) {
+          if (b.bumpY < 0) b.bumpY = Math.min(0, b.bumpY + 0.8);
+        }
+
+        // Update spawned items (Candies & Wonder Flower)
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const it = state.items[i];
+          if (it.rise > 0) {
+            it.y -= 1.2;
+            it.rise -= 1.2;
+          }
+          if (rectsOverlap(p, { x: it.x, y: it.y, w: 16, h: 16 })) {
+            if (it.type === 'candy') {
+              state.candiesCollected++;
+              SFX.candy();
+              spawnBurst(it.x + 8, it.y + 8, ['#ff9ebb', '#fff3b0', '#98e2c6'], 10);
+              updateHUD();
+            } else if (it.type === 'flower') {
+              state.nightMode = true;
+              state.nightTransition = 1;
+              SFX.nightMode();
+              spawnBurst(it.x + 8, it.y + 8, ['#d4b5ff', '#ffe66d', '#ffffff'], 18);
+              showHint('🌙 夜幕模式开启！可以踩着猫咪云朵跳跃，去寻找可进入的管道吧！', 240);
+            }
+            state.items.splice(i, 1);
+          }
+        }
+
+        // Hearts collection
+        for (const h of state.hearts) {
+          if (!h.collected && h.area === state.area) {
+            if (rectsOverlap(p, { x: h.x, y: h.y, w: 18, h: 16 })) {
+              h.collected = true;
+              state.heartsCollected++;
+              SFX.heart();
+              spawnBurst(h.x + 9, h.y + 8, ['#ff5c8a', '#ffb3c6', '#ffffff'], 14);
+              updateHUD();
+              checkGoalCondition();
+            }
+          }
+        }
+
+        // Enterable Mint Pipe check (Overworld)
+        if (state.area === 'OVERWORLD' && keys.down && p.onGround) {
+          const mintPipe = state.pipes[1];
+          if (
+            p.x + p.w * 0.5 > mintPipe.x + 2 &&
+            p.x + p.w * 0.5 < mintPipe.x + mintPipe.w - 2 &&
+            Math.abs(p.y + p.h - mintPipe.y) < 4
+          ) {
+            SFX.pipe();
+            state.area = 'SECRET';
+            p.x = 56;
+            p.y = GROUND_Y - p.h;
+            p.vx = 0;
+            p.vy = 0;
+            p.history = [];
+            state.cat.x = 34;
+            state.cat.y = GROUND_Y - 18;
+            keys.down = false;
+            showHint('✨ 进入神秘星空管道！快去拿到惊奇种子吧！', 160);
+          }
+        }
+
+        // Secret Room Wonder Seed Collection
+        if (state.area === 'SECRET' && !state.wonderSeed.collected) {
+          const ws = state.wonderSeed;
+          if (rectsOverlap(p, { x: ws.x, y: ws.y, w: 20, h: 20 })) {
+            ws.collected = true;
+            state.hasWonderSeed = true;
+            updateHUD();
+            SFX.wonderSeed();
+            spawnBurst(ws.x + 10, ws.y + 10, ['#98e2c6', '#ffe66d', '#ff9ebb', '#ffffff'], 24);
+            state.mode = 'WONDER_BANNER';
+            state.wonderBannerTimer = 135;
+          }
+        }
+
+        // Slimes update & collision
+        for (const sl of state.slimes) {
+          if (!sl.alive || sl.area !== state.area) continue;
+          sl.x += sl.vx;
+          if (sl.x <= sl.minX) { sl.x = sl.minX; sl.vx = Math.abs(sl.vx); }
+          if (sl.x + sl.w >= sl.maxX) { sl.x = sl.maxX - sl.w; sl.vx = -Math.abs(sl.vx); }
+
+          if (rectsOverlap(p, sl)) {
+            // Check stomp from above
+            if (p.vy > 0 && prevBottom <= sl.y + 8) {
+              sl.alive = false;
+              p.vy = -5.2;
+              SFX.stomp();
+              spawnBurst(sl.x + 10, sl.y + 8, [sl.color, '#ffffff', '#ffe66d'], 12);
+            } else {
+              // Hit from side/front -> restart level immediately!
+              SFX.hurt();
+              resetGame();
+              state.hurtFlash = 18;
+              showHint('💥 哎呀！被小史莱姆撞到了，重新开始~', 120);
+              return;
+            }
+          }
+        }
+
+        // Check reaching end early without all items
+        if (state.area === 'OVERWORLD' && !state.goalSpawned && p.x > 1790 && state.hintTimer <= 0) {
+          const missing = [];
+          if (state.heartsCollected < 3) missing.push(`还差 ${3 - state.heartsCollected} 颗爱心`);
+          if (!state.hasWonderSeed) missing.push('还没拿到惊奇种子');
+          showHint(`💡 ${missing.join('，')}，集齐后终点旗杆和城堡就会出现哦！`, 150);
+        }
+
+        // Check touching Flagpole to trigger Ending!
+        if (state.area === 'OVERWORLD' && state.goalSpawned && state.goalRiseY <= 2) {
+          const flagBox = { x: 1862, y: 92, w: 16, h: 132 };
+          if (rectsOverlap(p, flagBox)) {
+            state.mode = 'ENDING';
+            state.endingPhase = 0;
+            state.endingTimer = 0;
+            p.x = 1858;
+            p.vx = 0;
+            p.vy = 0;
+            p.facing = 1;
+            SFX.flagpole();
+          }
+        }
+
+        // Camera follow
+        if (state.area === 'OVERWORLD') {
+          const targetCam = Math.max(0, Math.min(WORLD_W - W, p.x - W * 0.36));
+          state.cameraX += (targetCam - state.cameraX) * 0.12;
+        } else {
+          state.cameraX = 0;
+        }
+      }
+
+      function getSolidBoxes() {
+        const list = [];
+        if (state.area === 'OVERWORLD') {
+          for (const b of state.bricks) {
+            list.push({ x: b.x, y: b.y, w: b.w, h: b.h, isBrick: true, ref: b });
+          }
+          for (const pipe of state.pipes) {
+            list.push({ x: pipe.x, y: pipe.y, w: pipe.w, h: pipe.h });
+          }
+        }
+        return list;
+      }
+
+      function getOneWayPlatforms() {
+        if (state.area !== 'OVERWORLD') return [];
+        const list = [...state.platforms];
+        if (state.nightMode) {
+          for (const c of state.catClouds) {
+            list.push({ x: c.x + 4, y: c.y + 2, w: c.w - 8, h: 8 });
+          }
+        }
+        return list;
+      }
+
+      function bumpBrick(brick) {
+        if (brick.hit) {
+          SFX.bump();
+          return;
+        }
+        brick.hit = true;
+        brick.bumpY = -6;
+        SFX.bump();
+        state.items.push({
+          x: brick.x + 3,
+          y: brick.y - 4,
+          rise: 18,
+          type: brick.type
+        });
+      }
+
+      // =========================================================
+      // 8. ENDING SEQUENCE (Flagpole -> Castle -> Prince Gift)
+      // =========================================================
+      function updateEnding() {
+        const p = state.player;
+        state.endingTimer++;
+
+        if (state.endingPhase === 0) {
+          // Slide down flagpole
+          if (p.y + p.h < GROUND_Y) p.y = Math.min(GROUND_Y - p.h, p.y + 2.2);
+          if (state.flagY < GROUND_Y - 26) state.flagY += 2.2;
+          state.cat.x += (1836 - state.cat.x) * 0.1;
+          state.cat.y = GROUND_Y - 18 - Math.abs(Math.sin(state.time * 0.25)) * 8;
+          if (p.y + p.h >= GROUND_Y && state.flagY >= GROUND_Y - 26) {
+            state.endingPhase = 1;
+            state.endingTimer = 0;
+          }
+        } else if (state.endingPhase === 1) {
+          // Walk toward castle
+          p.x += 1.4;
+          p.walkFrame += 0.18;
+          state.cat.x += (p.x - 26 - state.cat.x) * 0.12;
+          state.cat.y = GROUND_Y - 18 - Math.abs(Math.sin(state.time * 0.22)) * 5;
+          const targetCam = Math.max(0, Math.min(WORLD_W - W, 1740));
+          state.cameraX += (targetCam - state.cameraX) * 0.08;
+          if (p.x >= 1952) {
+            state.endingPhase = 2;
+            state.endingTimer = 0;
+            state.princeVisible = true;
+            SFX.victory();
+          }
+        } else if (state.endingPhase === 2) {
+          // Prince walks out of castle carrying gift
+          p.walkFrame = 0;
+          if (state.princeX > 1986) {
+            state.princeX -= 0.9;
+          } else {
+            state.giftGiven = true;
+            state.endingPhase = 3;
+            state.endingTimer = 0;
+            spawnBurst(1980, GROUND_Y - 38, ['#ff5c8a', '#ffd700', '#98e2c6', '#ffffff'], 24);
+          }
+          state.cat.y = GROUND_Y - 18 - Math.abs(Math.sin(state.time * 0.28)) * 9;
+        } else if (state.endingPhase === 3) {
+          state.cat.y = GROUND_Y - 18 - Math.abs(Math.sin(state.time * 0.28)) * 9;
+          if (state.endingTimer % 20 === 0) {
+            spawnBurst(1880 + Math.random() * 200, 70 + Math.random() * 60, ['#ff8fb1', '#ffe066', '#98e2c6', '#cbb6ff'], 14);
+          }
+          if (state.endingTimer === 75) {
+            state.mode = 'VICTORY';
+            victoryStats.innerHTML = `<span>❤️ 爱心 3/3</span><span>🌱 种子 1/1</span><span>🍬 糖果 ${state.candiesCollected}</span>`;
+            victoryOverlay.classList.add('visible');
+          }
+        }
+      }
+
+      // =========================================================
+      // 9. RENDERING (Stardew Valley Macaron Pixel Art)
+      // =========================================================
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        if (state.area === 'SECRET') {
+          drawSecretRoom();
+        } else {
+          drawOverworld();
+        }
+
+        // Particles (world space)
+        ctx.save();
+        ctx.translate(-Math.round(state.cameraX), 0);
+        for (const p of state.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+
+        // Magical Night/Day flash
+        if (state.nightTransition > 0) {
+          ctx.fillStyle = `rgba(255, 248, 255, ${state.nightTransition * 0.55})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Hurt red flash
+        if (state.hurtFlash > 0) {
+          ctx.fillStyle = `rgba(255, 110, 140, ${(state.hurtFlash / 18) * 0.35})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // "get wonder seed!" Celebratory Banner
+        if (state.mode === 'WONDER_BANNER') {
+          ctx.fillStyle = 'rgba(22, 16, 44, 0.55)';
+          ctx.fillRect(0, 0, W, H);
+          const pulse = 1 + Math.sin(state.time * 0.25) * 0.06;
+          ctx.save();
+          ctx.translate(W / 2, H / 2 - 6);
+          ctx.scale(pulse, pulse);
+          ctx.font = 'bold 20px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#3c1e5c';
+          ctx.fillText('get wonder seed!', 3, 3);
+          ctx.fillStyle = '#ffe875';
+          ctx.fillText('get wonder seed!', 0, 0);
+          ctx.restore();
+        }
+
+        // Floating Hint Banner
+        if (state.hintTimer > 0 && state.mode === 'PLAYING') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.fillRect(30, 12, W - 60, 22);
+          ctx.strokeStyle = '#f5a9bc';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(30, 12, W - 60, 22);
+          ctx.fillStyle = '#5c3d5e';
+          ctx.font = 'bold 10px "Noto Sans SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.hintText, W / 2, 26);
+        }
+      }
+
+      function drawOverworld() {
+        // Sky Gradient (Daytime Macaron vs Night Mode Starry Sky)
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        if (state.nightMode) {
+          sky.addColorStop(0, '#181136');
+          sky.addColorStop(0.55, '#2d2057');
+          sky.addColorStop(1, '#4c3575');
+        } else {
+          sky.addColorStop(0, '#cdeeff');
+          sky.addColorStop(0.55, '#ffe6f0');
+          sky.addColorStop(1, '#fff6dc');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars & Moon in Night Mode
+        if (state.nightMode) {
+          for (const st of state.stars) {
+            const alpha = 0.4 + 0.6 * Math.abs(Math.sin(state.time * 0.05 + st.phase));
+            ctx.fillStyle = `rgba(255, 250, 210, ${alpha})`;
+            ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
+          }
+          // Crescent Moon
+          ctx.fillStyle = '#fff5b8';
+          ctx.beginPath();
+          ctx.arc(410, 44, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1d153f';
+          ctx.beginPath();
+          ctx.arc(417, 40, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Soft Rolling Pastel Hills (Parallax)
+        const hillOffset = -(state.cameraX * 0.25) % 240;
+        for (let i = -1; i < 4; i++) {
+          const hx = hillOffset + i * 240;
+          ctx.fillStyle = state.nightMode ? '#332959' : '#d5f2df';
+          ctx.beginPath();
+          ctx.arc(hx + 120, GROUND_Y + 25, 130, Math.PI, 0);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(-Math.round(state.cameraX), 0);
+
+        // Floating Macaron Balloons
+        for (const bl of state.balloons) {
+          const by = bl.y + Math.sin(state.time * 0.04 + bl.phase) * 5;
+          ctx.strokeStyle = state.nightMode ? '#b8a8d8' : '#b89ca8';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(bl.x, by + 10);
+          ctx.lineTo(bl.x, by + 26);
+          ctx.stroke();
+          ctx.fillStyle = bl.color;
+          ctx.beginPath();
+          ctx.ellipse(bl.x, by, 8, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fillRect(bl.x - 4, by - 5, 3, 3);
+        }
+
+        // Cat-Shaped Clouds (Glow & Solid in Night Mode!)
+        for (const c of state.catClouds) {
+          drawCatCloud(c.x, c.y, c.w, state.nightMode);
+        }
+
+        // Cozy Stardew Cottage at start
+        drawCottage(24, GROUND_Y - 68);
+
+        // Chimney heart smoke
+        for (const s of state.smokePuffs) {
+          ctx.globalAlpha = s.life / s.maxLife;
+          drawPixelGrid(HEART_GRID, { r: '#ffb7c5', w: '#ffffff' }, s.x, s.y, 1);
+        }
+        ctx.globalAlpha = 1;
+
+        // Swaying Sunflowers
+        for (const sx of state.sunflowers) {
+          drawSunflower(sx, GROUND_Y, state.nightMode);
+        }
+
+        // Ground (Mint pastel grass + Stardew warm apricot brick soil)
+        ctx.fillStyle = state.nightMode ? '#395e55' : '#9ee6b8';
+        ctx.fillRect(0, GROUND_Y, WORLD_W, 8);
+        ctx.fillStyle = state.nightMode ? '#2d4745' : '#7fd4a0';
+        ctx.fillRect(0, GROUND_Y + 6, WORLD_W, 3);
+        ctx.fillStyle = state.nightMode ? '#3d304c' : '#f2cba5';
+        ctx.fillRect(0, GROUND_Y + 9, WORLD_W, H - GROUND_Y);
+
+        // Soil pixel brick pattern
+        ctx.fillStyle = state.nightMode ? '#2f243d' : '#e0b187';
+        for (let gx = 0; gx < WORLD_W; gx += 24) {
+          ctx.fillRect(gx, GROUND_Y + 18, 20, 2);
+          ctx.fillRect(gx + 10, GROUND_Y + 32, 20, 2);
+        }
+
+        // Wooden Platforms
+        for (const pl of state.platforms) {
+          ctx.fillStyle = pl.color;
+          ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+          ctx.strokeStyle = '#c98e6b';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
+        }
+
+        // 5 Macaron Brick Blocks
+        for (const b of state.bricks) {
+          const by = b.y + b.bumpY;
+          ctx.fillStyle = b.hit ? '#d8cfd9' : b.color;
+          ctx.fillRect(b.x, by, b.w, b.h);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x + 1, by + 1, b.w - 2, b.h - 2);
+          if (!b.hit) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(b.type === 'flower' ? '✿' : '?', b.x + 11, by + 15);
+          }
+        }
+
+        // Spawned Items (Candy / Wonder Flower)
+        for (const it of state.items) {
+          if (it.type === 'candy') {
+            drawCandy(it.x, it.y);
+          } else {
+            drawWonderFlower(it.x, it.y);
+          }
+        }
+
+        // 3 Pastel Pipes
+        for (const pipe of state.pipes) {
+          ctx.fillStyle = pipe.color;
+          ctx.fillRect(pipe.x + 3, pipe.y + 8, pipe.w - 6, pipe.h - 8);
+          ctx.fillStyle = pipe.rim;
+          ctx.fillRect(pipe.x, pipe.y, pipe.w, 10);
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.fillRect(pipe.x + 6, pipe.y + 2, 4, pipe.h - 4);
+          // Subtle "↓" hint above enterable mint pipe when player is nearby
+          if (pipe.enterable && Math.abs(state.player.x - pipe.x) < 60) {
+            const bob = Math.sin(state.time * 0.14) * 3;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('↓', pipe.x + pipe.w / 2, pipe.y - 6 + bob);
+          }
+        }
+
+        // Hearts
+        for (const h of state.hearts) {
+          if (!h.collected && h.area === 'OVERWORLD') {
+            const bob = Math.sin(state.time * 0.09 + h.id) * 3;
+            drawPixelGrid(HEART_GRID, { r: '#ff5c8a', w: '#ffffff' }, h.x, h.y + bob, 2);
+          }
+        }
+
+        // Slimes (Overworld)
+        for (const sl of state.slimes) {
+          if (sl.alive && sl.area === 'OVERWORLD') drawSlime(sl);
+        }
+
+        // Goal: Flagpole & Pastel Fairy-Tale Castle
+        if (state.goalSpawned) {
+          ctx.save();
+          ctx.translate(0, state.goalRiseY);
+          drawFlagpoleAndCastle();
+          ctx.restore();
+        }
+
+        // Prince (during ending)
+        if (state.princeVisible) {
+          drawPixelGrid(PRINCE_SPRITE, PRINCE_PAL, state.princeX, GROUND_Y - 32, 2, true);
+          if (state.giftGiven) {
+            const bob = Math.sin(state.time * 0.12) * 3;
+            drawPixelGrid(HEART_GRID, { r: '#ff5c8a', w: '#ffffff' }, 1974, GROUND_Y - 52 + bob, 2);
+          }
+        }
+
+        // Maine Coon Cat & Player
+        drawCatAndPlayer();
+
+        ctx.restore();
+      }
+
+      function drawSecretRoom() {
+        // Deep starry underground pipe room
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#140e2e');
+        bg.addColorStop(1, '#2d1e57');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const st of state.stars) {
+          const alpha = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 0.06 + st.phase));
+          ctx.fillStyle = `rgba(255, 245, 200, ${alpha})`;
+          ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
+        }
+
+        // Starry brick floor
+        ctx.fillStyle = '#4e3b7a';
+        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+        ctx.fillStyle = '#7c62b5';
+        ctx.fillRect(0, GROUND_Y, W, 6);
+
+        // Entrance pipe at top-left
+        ctx.fillStyle = '#74cfa9';
+        ctx.fillRect(46, 0, 36, 44);
+        ctx.fillStyle = '#98e2c6';
+        ctx.fillRect(42, 36, 44, 10);
+
+        // Pedestal & Wonder Seed
+        ctx.fillStyle = '#9f8ae8';
+        ctx.fillRect(354, GROUND_Y - 18, 42, 18);
+        ctx.fillStyle = '#d4b5ff';
+        ctx.fillRect(350, GROUND_Y - 22, 50, 6);
+
+        if (!state.wonderSeed.collected) {
+          const ws = state.wonderSeed;
+          const bob = Math.sin(state.time * 0.1) * 4;
+          // Glow
+          ctx.fillStyle = 'rgba(152, 226, 198, 0.35)';
+          ctx.beginPath();
+          ctx.arc(ws.x + 10, ws.y + 10 + bob, 16, 0, Math.PI * 2);
+          ctx.fill();
+          // Seed body
+          ctx.fillStyle = '#74e8b6';
+          ctx.beginPath();
+          ctx.ellipse(ws.x + 10, ws.y + 11 + bob, 7, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff5a8';
+          ctx.fillRect(ws.x + 7, ws.y + 7 + bob, 3, 5);
+          ctx.fillStyle = '#241a38';
+          ctx.fillRect(ws.x + 8, ws.y + 12 + bob, 2, 2);
+          ctx.fillRect(ws.x + 12, ws.y + 12 + bob, 2, 2);
+        }
+
+        // Secret Room Slime
+        for (const sl of state.slimes) {
+          if (sl.alive && sl.area === 'SECRET') drawSlime(sl);
+        }
+
+        // Cat & Player
+        drawCatAndPlayer();
+      }
+
+      // =========================================================
+      // 10. SCENERY & CHARACTER DRAWING HELPERS
+      // =========================================================
+      function drawCatCloud(x, y, w, isNight) {
+        ctx.save();
+        if (isNight) {
+          ctx.shadowColor = '#ffe89c';
+          ctx.shadowBlur = 10;
+        }
+        ctx.fillStyle = isNight ? '#f6f0ff' : '#ffffff';
+        // Fluffy body
+        ctx.beginPath();
+        ctx.roundRect(x, y + 4, w, 14, 7);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x + w * 0.3, y + 6, 9, 0, Math.PI * 2);
+        ctx.arc(x + w * 0.65, y + 5, 10, 0, Math.PI * 2);
+        ctx.fill();
+        // Cute cat ears on the cloud!
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y + 4);
+        ctx.lineTo(x + 14, y - 5);
+        ctx.lineTo(x + 20, y + 3);
+        ctx.moveTo(x + w - 20, y + 3);
+        ctx.lineTo(x + w - 14, y - 5);
+        ctx.lineTo(x + w - 10, y + 4);
+        ctx.fill();
+        // Tiny cute cat face
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = isNight ? '#7c62b5' : '#c9b2c4';
+        ctx.fillRect(x + w * 0.42, y + 8, 2, 2);
+        ctx.fillRect(x + w * 0.56, y + 8, 2, 2);
+        ctx.fillStyle = '#ff9ebb';
+        ctx.fillRect(x + w * 0.49, y + 10, 2, 1);
+        ctx.restore();
+      }
+
+      function drawCottage(x, y) {
+        // Chimney
+        ctx.fillStyle = '#e08e9d';
+        ctx.fillRect(x + 56, y + 4, 12, 22);
+        // Roof
+        ctx.fillStyle = '#ff9ebb';
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y + 28);
+        ctx.lineTo(x + 38, y);
+        ctx.lineTo(x + 82, y + 28);
+        ctx.closePath();
+        ctx.fill();
+        // Wall
+        ctx.fillStyle = '#fff9f0';
+        ctx.fillRect(x + 4, y + 28, 68, 40);
+        // Door
+        ctx.fillStyle = '#d9a074';
+        ctx.fillRect(x + 28, y + 44, 18, 24);
+        ctx.fillStyle = '#ffd700';
+        ctx.fillRect(x + 42, y + 56, 2, 2);
+        // Window
+        ctx.fillStyle = '#a8e6ff';
+        ctx.fillRect(x + 10, y + 38, 12, 12);
+        ctx.fillRect(x + 52, y + 38, 12, 12);
+      }
+
+      function drawSunflower(x, groundY, isNight) {
+        const sway = Math.sin(state.time * 0.05 + x * 0.1) * 2;
+        ctx.strokeStyle = isNight ? '#4a8568' : '#65b878';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, groundY);
+        ctx.lineTo(x + sway, groundY - 22);
+        ctx.stroke();
+        // Petals
+        ctx.fillStyle = isNight ? '#ffe66d' : '#ffd24c';
+        ctx.beginPath();
+        ctx.arc(x + sway, groundY - 24, 7, 0, Math.PI * 2);
+        ctx.fill();
+        // Center
+        ctx.fillStyle = '#7a4b2a';
+        ctx.beginPath();
+        ctx.arc(x + sway, groundY - 24, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawCandy(x, y) {
+        ctx.fillStyle = '#ff7aa2';
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 8, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + 5, y + 5, 3, 3);
+        ctx.fillStyle = '#98e2c6';
+        ctx.fillRect(x, y + 6, 3, 4);
+        ctx.fillRect(x + 13, y + 6, 3, 4);
+      }
+
+      function drawWonderFlower(x, y) {
+        const glow = 0.5 + 0.5 * Math.sin(state.time * 0.15);
+        ctx.fillStyle = `rgba(212, 181, 255, ${0.4 + glow * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#74e8b6';
+        ctx.fillRect(x + 7, y + 10, 2, 6);
+        ctx.fillStyle = '#a8d8ff';
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 7, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff3b0';
+        ctx.beginPath();
+        ctx.arc(x + 8, y + 7, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSlime(sl) {
+        const squish = Math.sin(state.time * 0.14 + sl.x * 0.05) * 1.5;
+        ctx.fillStyle = sl.color;
+        ctx.beginPath();
+        ctx.ellipse(sl.x + sl.w / 2, sl.y + sl.h - 6, sl.w / 2 + squish, 8 - squish * 0.5, 0, Math.PI, 0);
+        ctx.fillRect(sl.x - squish, sl.y + sl.h - 6, sl.w + squish * 2, 6);
+        ctx.fill();
+        // Cute eyes
+        ctx.fillStyle = '#36263d';
+        const eyeOffset = sl.vx > 0 ? 2 : -2;
+        ctx.fillRect(sl.x + 6 + eyeOffset, sl.y + 7, 2, 3);
+        ctx.fillRect(sl.x + 12 + eyeOffset, sl.y + 7, 2, 3);
+        // Gloss
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(sl.x + 5, sl.y + 4, 4, 2);
+      }
+
+      function drawFlagpoleAndCastle() {
+        // Flagpole at x = 1868
+        ctx.fillStyle = '#e8c48e';
+        ctx.fillRect(1862, GROUND_Y - 10, 14, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(1867, 88, 4, GROUND_Y - 98);
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(1869, 86, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Heart Flag
+        ctx.fillStyle = '#ff7aa2';
+        ctx.beginPath();
+        ctx.moveTo(1871, state.flagY);
+        ctx.lineTo(1898, state.flagY + 9);
+        ctx.lineTo(1871, state.flagY + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fairy-tale Pastel Castle at x = 1978
+        const cx = 1978;
+        const cy = GROUND_Y - 82;
+        // Main body
+        ctx.fillStyle = '#fff2f7';
+        ctx.fillRect(cx + 12, cy + 28, 76, 54);
+        // Side towers
+        ctx.fillStyle = '#ffe0ec';
+        ctx.fillRect(cx, cy + 16, 22, 66);
+        ctx.fillRect(cx + 78, cy + 16, 22, 66);
+        // Roofs
+        ctx.fillStyle = '#b69eff';
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, cy + 18);
+        ctx.lineTo(cx + 11, cy - 6);
+        ctx.lineTo(cx + 26, cy + 18);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx + 74, cy + 18);
+        ctx.lineTo(cx + 89, cy - 6);
+        ctx.lineTo(cx + 104, cy + 18);
+        ctx.fill();
+        // Center spire
+        ctx.fillStyle = '#ff9ebb';
+        ctx.beginPath();
+        ctx.moveTo(cx + 32, cy + 28);
+        ctx.lineTo(cx + 50, cy - 12);
+        ctx.lineTo(cx + 68, cy + 28);
+        ctx.fill();
+        // Arched Castle Door
+        ctx.fillStyle = state.princeVisible ? '#4a3559' : '#c98e6b';
+        ctx.beginPath();
+        ctx.arc(cx + 50, GROUND_Y - 22, 12, Math.PI, 0);
+        ctx.fillRect(cx + 38, GROUND_Y - 22, 24, 22);
+        ctx.fill();
+      }
+
+      function drawCatAndPlayer() {
+        // Maine Coon Cat
+        const catGrid = Math.floor(state.time / 10) % 2 === 0 ? CAT_FRAME1 : CAT_FRAME2;
+        drawPixelGrid(catGrid, CAT_PAL, state.cat.x, state.cat.y, 2, state.cat.facing === -1);
+
+        // Player (Girl)
+        const p = state.player;
+        let grid = GIRL_IDLE;
+        if (!p.onGround) grid = GIRL_JUMP;
+        else if (Math.abs(p.vx) > 0.3 || state.mode === 'ENDING' && state.endingPhase === 1) {
+          grid = Math.floor(p.walkFrame) % 2 === 0 ? GIRL_WALK : GIRL_IDLE;
+        }
+        drawPixelGrid(grid, GIRL_PAL, p.x - 3, p.y - 2, 2, p.facing === -1);
+      }
+
+      // =========================================================
+      // 11. MAIN LOOP
+      // =========================================================
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resetGame();
+        loop();
+      };
+    })();
+  </script>
+</body>
+</html>
